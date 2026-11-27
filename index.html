@@ -120,14 +120,63 @@ escena.add(new THREE.AmbientLight(0xffffff, 1));
 
 const geometria = new THREE.SphereGeometry(1.35, 64, 64);
 
-const material = new THREE.MeshStandardMaterial({
-  color: 0x0878cc,
-  metalness: 0.8,
-  roughness: 0.2,
-  wireframe: true
-});
+const esfera = new THREE.Group();
+escena.add(esfera);
 
-const esfera = new THREE.Mesh(geometria, material);
+// Núcleo central
+const nucleo = new THREE.Mesh(
+  new THREE.SphereGeometry(0.48, 48, 48),
+  new THREE.MeshStandardMaterial({
+    color: 0x6eeeff,
+    emissive: 0x0088ff,
+    emissiveIntensity: 3,
+    metalness: 0.7,
+    roughness: 0.15
+  })
+);
+esfera.add(nucleo);
+
+// Anillo exterior
+const anillo1 = new THREE.Mesh(
+  new THREE.TorusGeometry(1.15, 0.07, 16, 100),
+  new THREE.MeshStandardMaterial({
+    color: 0x9beaff,
+    emissive: 0x0077ff,
+    emissiveIntensity: 1.5,
+    metalness: 0.9,
+    roughness: 0.2
+  })
+);
+esfera.add(anillo1);
+
+// Anillo interior
+const anillo2 = new THREE.Mesh(
+  new THREE.TorusGeometry(0.78, 0.045, 16, 100),
+  new THREE.MeshStandardMaterial({
+    color: 0xffffff,
+    emissive: 0x00aaff,
+    emissiveIntensity: 2
+  })
+);
+esfera.add(anillo2);
+
+// Anillo exterior inclinado
+const anillo3 = new THREE.Mesh(
+  new THREE.TorusGeometry(1.38, 0.025, 12, 100),
+  new THREE.MeshStandardMaterial({
+    color: 0x43caff,
+    emissive: 0x0055ff,
+    emissiveIntensity: 2
+  })
+);
+anillo3.rotation.x = Math.PI / 3;
+esfera.add(anillo3);
+
+// Luz central
+const luzNucleo = new THREE.PointLight(0x00cfff, 18);
+luzNucleo.position.set(0, 0, 0);
+esfera.add(luzNucleo);
+
 escena.add(esfera);
 
 let moviendo = false;

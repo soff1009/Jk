@@ -1,120 +1,193 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Mi Asistente Virtual</title>
-  <style>
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: linear-gradient(135deg, #17152b, #514080);
-      color: white;
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-    }
-    .app {
-      width: 90%;
-      max-width: 420px;
-      text-align: center;
-      padding: 24px;
-      box-sizing: border-box;
-      background: #25213d;
-      border-radius: 24px;
-      box-shadow: 0 10px 40px #0005;
-    }
-    .orb {
-      width: 90px;
-      height: 90px;
-      margin: 20px auto;
-      border-radius: 50%;
-      background: linear-gradient(135deg, #b9a4ff, #6e5bdf);
-      box-shadow: 0 0 35px #9882ff88;
-    }
-    p { color: #d5d0eb; line-height: 1.5; }
-    input {
-      width: 100%;
-      box-sizing: border-box;
-      padding: 14px;
-      border-radius: 12px;
-      border: 1px solid #716795;
-      background: #17152b;
-      color: white;
-      font-size: 16px;
-      margin: 12px 0;
-    } 
-    button {
-      padding: 13px 18px;
-      margin: 5px;
-      border: 0;
-      border-radius: 12px;
-      background: #9a83ff;
-      color: white;
-      font-size: 15px;
-      cursor: pointer;
-    }
-    #respuesta { white-space: pre-wrap; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mi laboratorio 3D</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  overflow: hidden;
+  background: #050817;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+
+header {
+  position: absolute;
+  top: 20px;
+  width: 100%;
+  text-align: center;
+  z-index: 2;
+  pointer-events: none;
+}
+
+h1 {
+  color: #70eaff;
+  font-size: 23px;
+  text-shadow: 0 0 15px #00cfff;
+}
+
+p { color: #a8c9e8; }
+
+#escena {
+  width: 100vw;
+  height: 100dvh;
+  touch-action: none;
+}
+
+.controles {
+  position: absolute;
+  bottom: 25px;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  z-index: 2;
+}
+
+button {
+  background: #102d50;
+  border: 1px solid #36cfff;
+  color: white;
+  padding: 13px 18px;
+  border-radius: 12px;
+  font-size: 16px;
+}
+</style>
 </head>
+
 <body>
-  <main class="app">
-    <div class="orb"></div>
-    <h1>Mi asistente virtual</h1>
-    <p>¡Hola! Soy tu asistente. Escribe algo y puedo leértelo en voz alta.</p>
 
-    <input id="mensaje" placeholder="Escribe aquí..." />
-    <div>
-      <button onclick="responder()">Enviar</button>
-      <button onclick="escuchar()">🎙️ Hablar</button>
-    </div>
-    <p id="respuesta" aria-live="polite"></p>
-  </main>
+<header>
+  <h1>LABORATORIO 3D</h1>
+  <p>Arrastra tu dedo para girar la esfera</p>
+</header>
 
-  <script>
-    function responder() {
-      const entrada = document.getElementById("mensaje");
-      const texto = entrada.value.trim();
-      if (!texto) {
-        document.getElementById("respuesta").textContent =
-          "Escribe algo primero para conversar conmigo.";
-        return;
-      }
-      const respuesta = "¡Te escucho! Has escrito: " + texto +
-        ". Todavía estoy aprendiendo a responder preguntas con inteligencia artificial.";
-      document.getElementById("respuesta").textContent = respuesta;
+<div id="escena"></div>
 
-      if ("speechSynthesis" in window) {
-        const voz = new SpeechSynthesisUtterance(respuesta);
-        voz.lang = "es-MX";
-        speechSynthesis.cancel();
-        speechSynthesis.speak(voz);
-      }
-    }
+<div class="controles">
+  <button onclick="acercar()">＋</button>
+  <button onclick="alejar()">－</button>
+  <button onclick="reiniciar()">↻</button>
+</div>
 
-    function escuchar() {
-      const Reconocimiento =
-        window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!Reconocimiento) {
-        document.getElementById("respuesta").textContent =
-          "Tu navegador no admite el reconocimiento de voz. Prueba con otro navegador compatible.";
-        return;
-      }
-      const reconocimiento = new Reconocimiento();
-      reconocimiento.lang = "es-MX";
-      reconocimiento.onresult = function(event) {
-        document.getElementById("mensaje").value =
-          event.results[0][0].transcript;
-        responder();
-      };
-      reconocimiento.onerror = function() {
-        document.getElementById("respuesta").textContent =
-          "No pude captar tu voz. Revisa el permiso del micrófono.";
-      };
-      reconocimiento.start();
-    }
-  </script>
+<script type="module">
+import * as THREE from
+'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+
+const contenedor = document.getElementById('escena');
+
+const escena = new THREE.Scene();
+escena.background = new THREE.Color(0x050817);
+
+const camara = new THREE.PerspectiveCamera(
+  60,
+  window.innerWidth / window.innerHeight,
+  0.1,
+  100
+);
+
+camara.position.z = 5;
+
+const renderizador = new THREE.WebGLRenderer({
+  antialias: true
+});
+
+renderizador.setSize(
+  window.innerWidth,
+  window.innerHeight
+);
+
+renderizador.setPixelRatio(
+  Math.min(window.devicePixelRatio, 2)
+);
+
+contenedor.appendChild(renderizador.domElement);
+
+const luz = new THREE.PointLight(0x40ccff, 30);
+luz.position.set(3, 3, 4);
+escena.add(luz);
+
+const luz2 = new THREE.PointLight(0x854bff, 20);
+luz2.position.set(-3, -2, 2);
+escena.add(luz2);
+
+escena.add(new THREE.AmbientLight(0xffffff, 1));
+
+const geometria = new THREE.SphereGeometry(1.35, 64, 64);
+
+const material = new THREE.MeshStandardMaterial({
+  color: 0x0878cc,
+  metalness: 0.8,
+  roughness: 0.2,
+  wireframe: true
+});
+
+const esfera = new THREE.Mesh(geometria, material);
+escena.add(esfera);
+
+let moviendo = false;
+let anteriorX = 0;
+let anteriorY = 0;
+
+contenedor.addEventListener('pointerdown', e => {
+  moviendo = true;
+  anteriorX = e.clientX;
+  anteriorY = e.clientY;
+  contenedor.setPointerCapture(e.pointerId);
+});
+
+contenedor.addEventListener('pointermove', e => {
+  if (!moviendo) return;
+
+  const dx = e.clientX - anteriorX;
+  const dy = e.clientY - anteriorY;
+
+  esfera.rotation.y += dx * 0.01;
+  esfera.rotation.x += dy * 0.01;
+
+  anteriorX = e.clientX;
+  anteriorY = e.clientY;
+});
+
+contenedor.addEventListener('pointerup', () => {
+  moviendo = false;
+});
+
+contenedor.addEventListener('pointercancel', () => {
+  moviendo = false;
+});
+
+window.acercar = () => {
+  camara.position.z = Math.max(2.5, camara.position.z - 0.5);
+};
+
+window.alejar = () => {
+  camara.position.z = Math.min(9, camara.position.z + 0.5);
+};
+
+window.reiniciar = () => {
+  esfera.rotation.set(0, 0, 0);
+  camara.position.z = 5;
+};
+
+function animar() {
+  requestAnimationFrame(animar);
+  renderizador.render(escena, camara);
+}
+
+animar();
+
+window.addEventListener('resize', () => {
+  camara.aspect = window.innerWidth / window.innerHeight;
+  camara.updateProjectionMatrix();
+  renderizador.setSize(window.innerWidth, window.innerHeight);
+});
+</script>
+
 </body>
 </html>

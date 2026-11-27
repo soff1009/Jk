@@ -121,142 +121,186 @@ escena.add(luz2);
 
 escena.add(new THREE.AmbientLight(0xffffff, 1));
 
-// Esfera principal
-const esfera = new THREE.Group();
-escena.add(esfera);
 
-// Núcleo central
-const nucleo = new THREE.Mesh(
-  new THREE.SphereGeometry(0.48, 48, 48),
-  new THREE.MeshStandardMaterial({
-    color: 0x6eeeff,
-    emissive: 0x0088ff,
-    emissiveIntensity: 3,
-    metalness: 0.7,
-    roughness: 0.15
-  })
+// FIGURA HUMANA HOLOGRAFICA
+const holograma = new THREE.Group();
+escena.add(holograma);
+
+const materialBase = new THREE.MeshStandardMaterial({
+  color: 0x16cfff,
+  emissive: 0x0077ff,
+  emissiveIntensity: 2.5,
+  transparent: true,
+  opacity: 0.48,
+  metalness: 0.5,
+  roughness: 0.2,
+  depthWrite: false
+});
+
+const materialLineas = new THREE.MeshBasicMaterial({
+  color: 0x8cefff,
+  wireframe: true,
+  transparent: true,
+  opacity: 0.38,
+  depthWrite: false
+});
+
+// Crea cada parte del cuerpo
+function agregarParte(geometria, posicion) {
+  const grupo = new THREE.Group();
+
+  const cuerpo = new THREE.Mesh(
+    geometria,
+    materialBase
+  );
+
+  const lineas = new THREE.Mesh(
+    geometria,
+    materialLineas
+  );
+
+  grupo.add(cuerpo);
+  grupo.add(lineas);
+  grupo.position.set(...posicion);
+
+  holograma.add(grupo);
+  return grupo;
+}
+
+// Crea brazos y piernas
+function crearExtremidad(inicio, final, radio) {
+  const a = new THREE.Vector3(...inicio);
+  const b = new THREE.Vector3(...final);
+
+  const direccion = new THREE.Vector3().subVectors(b, a);
+  const longitud = direccion.length();
+
+  const geometria = new THREE.CapsuleGeometry(
+    radio,
+    Math.max(0.01, longitud - radio * 2),
+    6,
+    12
+  );
+
+  const parte = agregarParte(
+    geometria,
+    a.clone().add(b).multiplyScalar(0.5).toArray()
+  );
+
+  parte.quaternion.setFromUnitVectors(
+    new THREE.Vector3(0, 1, 0),
+    direccion.normalize()
+  );
+
+  return parte;
+}
+
+// Cabeza sin rostro
+agregarParte(
+  new THREE.SphereGeometry(0.36, 32, 32),
+  [0, 1.72, 0]
 );
 
-esfera.add(nucleo);
-
-// Anillo exterior
-const anillo1 = new THREE.Mesh(
-  new THREE.TorusGeometry(1.15, 0.07, 16, 100),
-  new THREE.MeshStandardMaterial({
-    color: 0x9beaff,
-    emissive: 0x0077ff,
-    emissiveIntensity: 1.5,
-    metalness: 0.9,
-    roughness: 0.2
-  })
+// Cuello
+agregarParte(
+  new THREE.CylinderGeometry(0.14, 0.17, 0.25, 20),
+  [0, 1.25, 0]
 );
 
-esfera.add(anillo1);
-
-// Anillo interior
-const anillo2 = new THREE.Mesh(
-  new THREE.TorusGeometry(0.78, 0.045, 16, 100),
-  new THREE.MeshStandardMaterial({
-    color: 0xffffff,
-    emissive: 0x00aaff,
-    emissiveIntensity: 2
-  })
+// Torso
+agregarParte(
+  new THREE.CapsuleGeometry(0.37, 0.85, 8, 24),
+  [0, 0.65, 0]
 );
 
-esfera.add(anillo2);
-
-// Anillo inclinado
-const anillo3 = new THREE.Mesh(
-  new THREE.TorusGeometry(1.38, 0.025, 12, 100),
-  new THREE.MeshStandardMaterial({
-    color: 0x43caff,
-    emissive: 0x0055ff,
-    emissiveIntensity: 2
-  })
+// Cadera
+agregarParte(
+  new THREE.CapsuleGeometry(0.32, 0.25, 6, 20),
+  [0, -0.05, 0]
 );
 
-anillo3.rotation.x = Math.PI / 3;
-esfera.add(anillo3);
+// Brazos
+crearExtremidad(
+  [-0.42, 0.95, 0],
+  [-0.85, 0.15, 0],
+  0.14
+);
 
-// Luz central
-const luzNucleo = new THREE.PointLight(0x00cfff, 18);
-luzNucleo.position.set(0, 0, 0);
-esfera.add(luzNucleo);
+crearExtremidad(
+  [-0.85, 0.15, 0],
+  [-0.92, -0.55, 0],
+  0.11
+);
 
-// Partículas de energía
-const cantidad = 180;
-const posiciones = [];
+crearExtremidad(
+  [0.42, 0.95, 0],
+  [0.85, 0.15, 0],
+  0.14
+);
 
-for (let i = 0; i < cantidad; i++) {
-  const angulo = Math.random() * Math.PI * 2;
-  const altura = Math.random() * 2 - 1;
-  const radio = 1.45 + Math.random() * 0.55;
-  const horizontal = Math.sqrt(1 - altura * altura);
+crearExtremidad(
+  [0.85, 0.15, 0],
+  [0.92, -0.55, 0],
+  0.11
+);
 
-  posiciones.push(
-    radio * horizontal * Math.cos(angulo),
-    radio * altura,
-    radio * horizontal * Math.sin(angulo)
+// Piernas
+crearExtremidad(
+  [-0.19, -0.20, 0],
+  [-0.22, -1.05, 0],
+  0.19
+);
+
+crearExtremidad(
+  [-0.22, -1.05, 0],
+  [-0.24, -1.85, 0],
+  0.14
+);
+
+crearExtremidad(
+  [0.19, -0.20, 0],
+  [0.22, -1.05, 0],
+  0.19
+);
+
+crearExtremidad(
+  [0.22, -1.05, 0],
+  [0.24, -1.85, 0],
+  0.14
+);
+
+// Partículas holográficas
+const puntos = [];
+
+for (let i = 0; i < 450; i++) {
+  puntos.push(
+    (Math.random() - 0.5) * 2.5,
+    Math.random() * 4 - 2,
+    (Math.random() - 0.5) * 0.8
   );
 }
 
-const geometriaParticulas = new THREE.BufferGeometry();
+const geometriaPuntos = new THREE.BufferGeometry();
 
-geometriaParticulas.setAttribute(
+geometriaPuntos.setAttribute(
   'position',
-  new THREE.Float32BufferAttribute(posiciones, 3)
+  new THREE.Float32BufferAttribute(puntos, 3)
 );
 
-const materialParticulas = new THREE.PointsMaterial({
-  color: 0x65ddff,
-  size: 0.035,
+const materialPuntos = new THREE.PointsMaterial({
+  color: 0x36dfff,
+  size: 0.025,
   transparent: true,
-  opacity: 0.9
+  opacity: 0.85
 });
 
-const particulas = new THREE.Points(
-  geometriaParticulas,
-  materialParticulas
+const particulasHumanas = new THREE.Points(
+  geometriaPuntos,
+  materialPuntos
 );
 
-esfera.add(particulas);
+holograma.add(particulasHumanas);
 
-// Partículas orbitales adicionales
-const cantidadOrbitas = 90;
-const posicionesOrbitas = [];
-
-for (let i = 0; i < cantidadOrbitas; i++) {
-  const angulo = Math.random() * Math.PI * 2;
-  const radio = 1.65 + Math.random() * 0.65;
-
-  posicionesOrbitas.push(
-    Math.cos(angulo) * radio,
-    (Math.random() - 0.5) * 0.8,
-    Math.sin(angulo) * radio
-  );
-}
-
-const geometriaOrbitas = new THREE.BufferGeometry();
-
-geometriaOrbitas.setAttribute(
-  'position',
-  new THREE.Float32BufferAttribute(posicionesOrbitas, 3)
-);
-
-const materialOrbitas = new THREE.PointsMaterial({
-  color: 0x00eaff,
-  size: 0.055,
-  transparent: true,
-  opacity: 0.95
-});
-
-const orbitas = new THREE.Points(
-  geometriaOrbitas,
-  materialOrbitas
-);
-
-esfera.add(orbitas);
-  
 // Movimiento con el dedo
 let moviendo = false;
 let anteriorX = 0;

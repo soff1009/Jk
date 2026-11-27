@@ -319,8 +319,8 @@ contenedor.addEventListener('pointermove', e => {
   const dx = e.clientX - anteriorX;
   const dy = e.clientY - anteriorY;
 
-  esfera.rotation.y += dx * 0.01;
-  esfera.rotation.x += dy * 0.01;
+  holograma.rotation.y += dx * 0.01;
+holograma.rotation.x += dy * 0.01;
 
   anteriorX = e.clientX;
   anteriorY = e.clientY;
@@ -350,7 +350,7 @@ window.alejar = () => {
 };
 
 window.reiniciar = () => {
-  esfera.rotation.set(0, 0, 0);
+  holograma.rotation.set(0, 0, 0);
   camara.position.z = 5;
 };
 

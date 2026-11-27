@@ -125,13 +125,14 @@ escena.add(esfera);
 
 // Núcleo central
 const nucleo = new THREE.Mesh(
-  new THREE.SphereGeometry(0.48, 48, 48),
-  new THREE.MeshStandardMaterial({
-    color: 0x6eeeff,
-    emissive: 0x0088ff,
-    emissiveIntensity: 3,
-    metalness: 0.7,
-    roughness: 0.15
+  new THREE.SphereGeometry(1.2, 48, 48),
+  new THREE.MeshBasicMaterial({
+    color: 0x00ffff,
+    wireframe: false
+  })
+);
+esfera.add(nucleo);
+  
   })
 );
 esfera.add(nucleo);

@@ -221,6 +221,42 @@ const particulas = new THREE.Points(
 
 esfera.add(particulas);
 
+// Partículas orbitales adicionales
+const cantidadOrbitas = 90;
+const posicionesOrbitas = [];
+
+for (let i = 0; i < cantidadOrbitas; i++) {
+  const angulo = Math.random() * Math.PI * 2;
+  const radio = 1.65 + Math.random() * 0.65;
+
+  posicionesOrbitas.push(
+    Math.cos(angulo) * radio,
+    (Math.random() - 0.5) * 0.8,
+    Math.sin(angulo) * radio
+  );
+}
+
+const geometriaOrbitas = new THREE.BufferGeometry();
+
+geometriaOrbitas.setAttribute(
+  'position',
+  new THREE.Float32BufferAttribute(posicionesOrbitas, 3)
+);
+
+const materialOrbitas = new THREE.PointsMaterial({
+  color: 0x00eaff,
+  size: 0.055,
+  transparent: true,
+  opacity: 0.95
+});
+
+const orbitas = new THREE.Points(
+  geometriaOrbitas,
+  materialOrbitas
+);
+
+esfera.add(orbitas);
+  
 // Movimiento con el dedo
 let moviendo = false;
 let anteriorX = 0;
@@ -276,6 +312,8 @@ window.reiniciar = () => {
 
 // Animación
 function animar() {
+  orbitas.rotation.y -= 0.004;
+orbitas.rotation.x += 0.001;
   requestAnimationFrame(animar);
 
   const tiempo = performance.now() * 0.001;

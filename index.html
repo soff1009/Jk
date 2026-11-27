@@ -93,7 +93,7 @@ const camara = new THREE.PerspectiveCamera(
   100
 );
 
-camara.position.z = 5;
+camara.position.z = 7;
 
 const renderizador = new THREE.WebGLRenderer({
   antialias: true
@@ -335,7 +335,7 @@ contenedor.addEventListener('pointercancel', () => {
 });
 
 // Controles
-window.acercar = () => {
+window.acercar = (7) => {12
   camara.position.z = Math.max(
     2.5,
     camara.position.z - 0.5
@@ -355,29 +355,24 @@ window.reiniciar = () => {
 };
 
 // Animación
+
 function animar() {
-  orbitas.rotation.y -= 0.004;
-orbitas.rotation.x += 0.001;
   requestAnimationFrame(animar);
 
   const tiempo = performance.now() * 0.001;
 
-  anillo1.rotation.z += 0.006;
-  anillo2.rotation.z -= 0.009;
-  anillo3.rotation.y += 0.004;
+  holograma.rotation.y += 0.0015;
 
-  const pulso = 1 + Math.sin(tiempo * 3) * 0.07;
-  nucleo.scale.setScalar(pulso);
+  holograma.position.y =
+    Math.sin(tiempo * 1.5) * 0.035;
 
-  luzNucleo.intensity =
-    18 + Math.sin(tiempo * 3) * 5;
-
-  particulas.rotation.y += 0.002;
+  particulasHumanas.rotation.y += 0.001;
 
   renderizador.render(escena, camara);
 }
 
 animar();
+  
 
 // Ajuste de pantalla
 window.addEventListener('resize', () => {

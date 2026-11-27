@@ -321,6 +321,17 @@ window.addEventListener('resize', () => {
   renderizador.setSize(window.innerWidth, window.innerHeight);
 });
 </script>
+<script>
+setTimeout(() => {
+  const canvas = document.querySelector('#escena canvas');
 
+  if (!canvas) {
+    document.body.insertAdjacentHTML(
+      'beforeend',
+      '<h2 style="position:absolute;top:45%;color:red;text-align:center;width:100%">THREE.JS NO ESTÁ GENERANDO EL CANVAS</h2>'
+    );
+  }
+}, 3000);
+</script>
 </body>
 </html>

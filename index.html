@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -35,6 +36,7 @@ p { color: #a8c9e8; }
 
 #escena {
   width: 100vw;
+  height: 100vh;
   height: 100dvh;
   touch-action: none;
 }
@@ -108,6 +110,7 @@ renderizador.setPixelRatio(
 
 contenedor.appendChild(renderizador.domElement);
 
+// Iluminación
 const luz = new THREE.PointLight(0x40ccff, 30);
 luz.position.set(3, 3, 4);
 escena.add(luz);
@@ -118,23 +121,22 @@ escena.add(luz2);
 
 escena.add(new THREE.AmbientLight(0xffffff, 1));
 
-const geometria = new THREE.SphereGeometry(1.35, 64, 64);
-
+// Esfera principal
 const esfera = new THREE.Group();
 escena.add(esfera);
 
 // Núcleo central
 const nucleo = new THREE.Mesh(
-  new THREE.SphereGeometry(1.2, 48, 48),
-  new THREE.MeshBasicMaterial({
-    color: 0x00ffff,
-    wireframe: false
+  new THREE.SphereGeometry(0.48, 48, 48),
+  new THREE.MeshStandardMaterial({
+    color: 0x6eeeff,
+    emissive: 0x0088ff,
+    emissiveIntensity: 3,
+    metalness: 0.7,
+    roughness: 0.15
   })
 );
-esfera.add(nucleo);
-  
-  })
-);
+
 esfera.add(nucleo);
 
 // Anillo exterior
@@ -148,6 +150,7 @@ const anillo1 = new THREE.Mesh(
     roughness: 0.2
   })
 );
+
 esfera.add(anillo1);
 
 // Anillo interior
@@ -159,9 +162,10 @@ const anillo2 = new THREE.Mesh(
     emissiveIntensity: 2
   })
 );
+
 esfera.add(anillo2);
 
-// Anillo exterior inclinado
+// Anillo inclinado
 const anillo3 = new THREE.Mesh(
   new THREE.TorusGeometry(1.38, 0.025, 12, 100),
   new THREE.MeshStandardMaterial({
@@ -170,6 +174,7 @@ const anillo3 = new THREE.Mesh(
     emissiveIntensity: 2
   })
 );
+
 anillo3.rotation.x = Math.PI / 3;
 esfera.add(anillo3);
 
@@ -196,6 +201,7 @@ for (let i = 0; i < cantidad; i++) {
 }
 
 const geometriaParticulas = new THREE.BufferGeometry();
+
 geometriaParticulas.setAttribute(
   'position',
   new THREE.Float32BufferAttribute(posiciones, 3)
@@ -214,9 +220,8 @@ const particulas = new THREE.Points(
 );
 
 esfera.add(particulas);
-  
-escena.add(esfera);
 
+// Movimiento con el dedo
 let moviendo = false;
 let anteriorX = 0;
 let anteriorY = 0;
@@ -249,12 +254,19 @@ contenedor.addEventListener('pointercancel', () => {
   moviendo = false;
 });
 
+// Controles
 window.acercar = () => {
-  camara.position.z = Math.max(2.5, camara.position.z - 0.5);
+  camara.position.z = Math.max(
+    2.5,
+    camara.position.z - 0.5
+  );
 };
 
 window.alejar = () => {
-  camara.position.z = Math.min(9, camara.position.z + 0.5);
+  camara.position.z = Math.min(
+    9,
+    camara.position.z + 0.5
+  );
 };
 
 window.reiniciar = () => {
@@ -262,30 +274,7 @@ window.reiniciar = () => {
   camara.position.z = 5;
 };
 
-
-function animar() {
-  requestAnimationFrame(animar);
-
-  const tiempo = performance.now() * 0.001;
-
-  // Movimiento de los anillos
-  anillo1.rotation.z += 0.006;
-  anillo2.rotation.z -= 0.009;
-  anillo3.rotation.y += 0.004;
-
-  // Pulso del núcleo
-  const pulso = 1 + Math.sin(tiempo * 3) * 0.07;
-  nucleo.scale.setScalar(pulso);
-
-  luzNucleo.intensity = 18 + Math.sin(tiempo * 3) * 5;
-
-  // Movimiento de partículas
-  particulas.rotation.y += 0.002;
-
-  renderizador.render(escena, camara);
-}
-
-
+// Animación
 function animar() {
   requestAnimationFrame(animar);
 
@@ -298,7 +287,8 @@ function animar() {
   const pulso = 1 + Math.sin(tiempo * 3) * 0.07;
   nucleo.scale.setScalar(pulso);
 
-  luzNucleo.intensity = 18 + Math.sin(tiempo * 3) * 5;
+  luzNucleo.intensity =
+    18 + Math.sin(tiempo * 3) * 5;
 
   particulas.rotation.y += 0.002;
 
@@ -306,25 +296,20 @@ function animar() {
 }
 
 animar();
-  
 
+// Ajuste de pantalla
 window.addEventListener('resize', () => {
-  camara.aspect = window.innerWidth / window.innerHeight;
-  camara.updateProjectionMatrix();
-  renderizador.setSize(window.innerWidth, window.innerHeight);
-});
-</script>
-<script>
-setTimeout(() => {
-  const canvas = document.querySelector('#escena canvas');
+  camara.aspect =
+    window.innerWidth / window.innerHeight;
 
-  if (!canvas) {
-    document.body.insertAdjacentHTML(
-      'beforeend',
-      '<h2 style="position:absolute;top:45%;color:red;text-align:center;width:100%">THREE.JS NO ESTÁ GENERANDO EL CANVAS</h2>'
-    );
-  }
-}, 3000);
+  camara.updateProjectionMatrix();
+
+  renderizador.setSize(
+    window.innerWidth,
+    window.innerHeight
+  );
+});
+
 </script>
 </body>
 </html>

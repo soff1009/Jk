@@ -177,6 +177,43 @@ const luzNucleo = new THREE.PointLight(0x00cfff, 18);
 luzNucleo.position.set(0, 0, 0);
 esfera.add(luzNucleo);
 
+// Partículas de energía
+const cantidad = 180;
+const posiciones = [];
+
+for (let i = 0; i < cantidad; i++) {
+  const angulo = Math.random() * Math.PI * 2;
+  const altura = Math.random() * 2 - 1;
+  const radio = 1.45 + Math.random() * 0.55;
+  const horizontal = Math.sqrt(1 - altura * altura);
+
+  posiciones.push(
+    radio * horizontal * Math.cos(angulo),
+    radio * altura,
+    radio * horizontal * Math.sin(angulo)
+  );
+}
+
+const geometriaParticulas = new THREE.BufferGeometry();
+geometriaParticulas.setAttribute(
+  'position',
+  new THREE.Float32BufferAttribute(posiciones, 3)
+);
+
+const materialParticulas = new THREE.PointsMaterial({
+  color: 0x65ddff,
+  size: 0.035,
+  transparent: true,
+  opacity: 0.9
+});
+
+const particulas = new THREE.Points(
+  geometriaParticulas,
+  materialParticulas
+);
+
+esfera.add(particulas);
+  
 escena.add(esfera);
 
 let moviendo = false;
@@ -224,7 +261,31 @@ window.reiniciar = () => {
   camara.position.z = 5;
 };
 
+function 
 function animar() {
+  requestAnimationFrame(animar);
+
+  const tiempo = performance.now() * 0.001;
+
+  // Movimiento de los anillos
+  anillo1.rotation.z += 0.006;
+  anillo2.rotation.z -= 0.009;
+  anillo3.rotation.y += 0.004;
+
+  // Pulso del núcleo
+  const pulso = 1 + Math.sin(tiempo * 3) * 0.07;
+  nucleo.scale.setScalar(pulso);
+
+  luzNucleo.intensity = 18 + Math.sin(tiempo * 3) * 5;
+
+  // Movimiento de partículas
+  particulas.rotation.y += 0.002;
+
+  renderizador.render(escena, camara);
+}
+
+animar();
+  {
   requestAnimationFrame(animar);
   renderizador.render(escena, camara);
 }

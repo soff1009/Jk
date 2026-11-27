@@ -261,7 +261,31 @@ window.reiniciar = () => {
   camara.position.z = 5;
 };
 
-function 
+
+function animar() {
+  requestAnimationFrame(animar);
+
+  const tiempo = performance.now() * 0.001;
+
+  // Movimiento de los anillos
+  anillo1.rotation.z += 0.006;
+  anillo2.rotation.z -= 0.009;
+  anillo3.rotation.y += 0.004;
+
+  // Pulso del núcleo
+  const pulso = 1 + Math.sin(tiempo * 3) * 0.07;
+  nucleo.scale.setScalar(pulso);
+
+  luzNucleo.intensity = 18 + Math.sin(tiempo * 3) * 5;
+
+  // Movimiento de partículas
+  particulas.rotation.y += 0.002;
+
+  renderizador.render(escena, camara);
+}
+
+animar();
+  
 function animar() {
   requestAnimationFrame(animar);
 
